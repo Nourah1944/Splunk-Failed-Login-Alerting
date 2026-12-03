@@ -1,1 +1,6 @@
-
+index=* sourcetype="WinEventLog:Security" EventCode=4625
+| eval target+account=mvindex(Account_Name, -1)
+| bin _time span=5m
+| stats count as failed_attempts by +time target_account 
+| where target_account="SOC-Test" AND failed_attempts >= 5 
+| sort - failed_attempts 
